@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SnapSell — AI Product Photo Editor</title>
+    <meta name="description" content="AI-powered product photo segmentation running entirely in your browser using EdgeSAM.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Status Overlay -->
+    <div id="statusOverlay" class="status-overlay hidden">
+        <div class="status-card">
+            <div class="spinner"></div>
+            <p id="statusText">Loading models...</p>
+            <div class="progress-bar">
+                <div id="progressFill" class="progress-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🛍️ SnapSell</h1>
+            <p class="subtitle">AI-Powered Product Photo Editor — Running in Your Browser</p>
+            <p class="sub-subtitle">Powered by EdgeSAM + ONNX Runtime Web</p>
+        </header>
+
+        <!-- Workflow Steps -->
+        <div class="workflow-bar">
+            <div class="workflow-step">
+                <span class="step-icon">1️⃣</span>
+                <span>Upload</span>
+            </div>
+            <div class="workflow-divider">→</div>
+            <div class="workflow-step">
+                <span class="step-icon">2️⃣</span>
+                <span>Segment</span>
+            </div>
+            <div class="workflow-divider">→</div>
+            <div class="workflow-step">
+                <span class="step-icon">3️⃣</span>
+                <span>Edit</span>
+            </div>
+            <div class="workflow-divider">→</div>
+            <div class="workflow-step">
+                <span class="step-icon">4️⃣</span>
+                <span>Post</span>
+            </div>
+        </div>
+
+        <!-- Model Status Bar -->
+        <div id="modelStatusBar" class="model-status loading">
+            <span id="modelStatusIcon">⏳</span>
+            <span id="modelStatusText">Loading EdgeSAM models...</span>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Controls Panel -->
+            <aside class="controls-panel">
+                <!-- Mode Tabs -->
+                <div class="mode-tabs">
+                    <button id="btnPointMode" class="mode-tab active" onclick="setMode('point')">🎯 Point</button>
+                    <button id="btnBoxMode" class="mode-tab" onclick="setMode('box')">📦 Box</button>
+                </div>
+
+                <!-- Point Controls (shown in point mode) -->
+                <div id="pointControls" class="control-group">
+                    <label class="control-label">Selection Type</label>
+                    <div class="radio-group">
+                        <label class="radio-option selected" id="labelPositive">
+                            <input type="radio" name="pointType" value="positive" checked onchange="setPointType('positive')">
+                            <span class="radio-dot positive"></span>
+                            <span>Positive (include)</span>
+                        </label>
+                        <label class="radio-option" id="labelNegative">
+                            <input type="radio" name="pointType" value="negative" onchange="setPointType('negative')">
+                            <span class="radio-dot negative"></span>
+                            <span>Negative (exclude)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Box Controls (shown in box mode) -->
+                <div id="boxControls" class="control-group hidden">
+                    <div class="info-card">
+                        <p>📦 Click two points to define a bounding box around your product.</p>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" onclick="clearPrompts()">🗑️ Clear</button>
+                    <button class="btn btn-secondary" onclick="resetAll()">🔄 Reset</button>
+                    <button class="btn btn-primary" onclick="downloadMask()" id="btnDownload" disabled>💾 Download</button>
+                </div>
+
+                <!-- Tips -->
+                <div class="tips-card">
+                    <h4>💡 Tips</h4>
+                    <ul>
+                        <li>Use <strong>positive</strong> points on your product</li>
+                        <li>Use <strong>negative</strong> points on background</li>
+                        <li>Each click refines the segmentation</li>
+                        <li>Box mode is great for rectangular items</li>
+                    </ul>
+                </div>
+
+                <!-- Inference Info -->
+                <div id="inferenceInfo" class="inference-info hidden">
+                    <span id="inferenceTime"></span>
+                </div>
+            </aside>
+
+            <!-- Canvas Area -->
+            <main class="canvas-area">
+                <!-- Upload Zone (shown when no image) -->
+                <div id="uploadZone" class="upload-zone">
+                    <div class="upload-content">
+                        <div class="upload-icon">📸</div>
+                        <h3>Upload Your Product Image</h3>
+                        <p>Drag & drop or click to browse</p>
+                        <input type="file" id="fileInput" accept="image/*" hidden>
+                        <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">Choose Image</button>
+                    </div>
+                </div>
+
+                <!-- Canvas Container (shown when image loaded) -->
+                <div id="canvasContainer" class="canvas-container hidden">
+                    <canvas id="mainCanvas"></canvas>
+                    <div id="canvasSpinner" class="canvas-spinner hidden">
+                        <div class="spinner"></div>
+                        <p>Running encoder...</p>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>EdgeSAM · ONNX Runtime Web · All processing happens locally in your browser</p>
+        </footer>
+    </div>
+
+    <!-- ONNX Runtime Web -->
+    <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.0/dist/ort.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
